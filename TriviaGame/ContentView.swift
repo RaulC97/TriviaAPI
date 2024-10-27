@@ -11,11 +11,11 @@ struct ContentView: View {
     // All are test for when I implement the Trivia api
     @State private var inputText: String = ""
     
-    @State private var selectedCategory: String = "Select Category"
-    private let categories = ["Science", "History", "Geography", "Entertainment"]
+    @State private var selectedCategory: String = "Any Category"
+    private let categories = ["Any Category","Science", "History", "Geography", "Entertainment"]
     
-    @State private var selectedType: String = "Select Type"
-    private let types = ["Mulitple choice", "True/False"]
+    @State private var selectedType: String = "Any Type"
+    private let types = ["Any type","Mulitple choice", "True/False"]
     
     @State private var selectedDuration: String = "30 seconds"
     private let durations = [30, 60, 90, 120]
