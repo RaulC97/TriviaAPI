@@ -9,6 +9,10 @@ import SwiftUI
 
 struct ContentView: View {
 
+    // Gives us a list of questions based on what the form was filled with
+    @State private var questionsAPI: [Question] = []
+    
+    
     // Gives me the number of questions
     @State private var inputText: String = "1"
     
@@ -174,6 +178,9 @@ struct ContentView: View {
                 questionsURL = ("https://opentdb.com/api.php?amount=\(inputText)\(catId)\(diffId)\(typeId)")
                 print("\(questionsURL)")
                 showAlert = true // Show the alert with the question URL
+                Task {
+                    await fetchQuestions()
+                }
             }
             .padding()
             .frame(width: 350)
@@ -209,6 +216,26 @@ struct ContentView: View {
             self.categoriesAPI = categories
             self.categoriesAPI.append(Category(id: 0, name: "Any Category"))
             
+        } catch {
+            print(error.localizedDescription)
+        }
+    }
+    
+    private func fetchQuestions() async {
+        let url = URL(string: questionsURL)!
+        
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            
+            let questionResponse = try JSONDecoder().decode(QuestionResponse.self, from: data)
+            
+            let questions = questionResponse.results
+            
+            for question in questions {
+                print(question.question)
+            }
+            
+            self.questionsAPI = questions
         } catch {
             print(error.localizedDescription)
         }
