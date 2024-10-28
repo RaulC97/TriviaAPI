@@ -48,86 +48,111 @@ struct ContentView: View {
     ]
     
     var body: some View {
-        
-        NavigationStack{
-            Form {
-                Section{
-                    TextField("Number of questions", text: $inputText)
-                    HStack {
-                        Text("Select Category")
-                        Spacer()
-                        Menu {
-                            ForEach(categoriesAPI, id: \.self) { category in
-                                Button(action: {
-                                    selectedCategory = category.name // Update to use category.name
-                                    selectedCategoryId = category.id
-                                    print(selectedCategoryId)
-                                }) {
-                                    Text(category.name) // Update to display category.name
+        VStack() {
+            Text("Trivia Game")
+                .foregroundColor(Color.white)
+                .bold()
+                .font(.largeTitle)
+            
+            
+            NavigationStack{
+                Form {
+                    Section{
+                        TextField("Number of questions", text: $inputText)
+                        HStack {
+                            Text("Select Category")
+                            Spacer()
+                            Menu {
+                                ForEach(categoriesAPI, id: \.self) { category in
+                                    Button(action: {
+                                        selectedCategory = category.name // Update to use category.name
+                                        selectedCategoryId = category.id
+                                        print(selectedCategoryId)
+                                    }) {
+                                        Text(category.name) // Update to display category.name
+                                    }
                                 }
+                            } label: {
+                                Text(selectedCategory)
+                                    .foregroundColor(.black)
                             }
-                        } label: {
-                            Text(selectedCategory)
-                        }
-                        .onAppear(perform: {
-                            Task {
-                                await fetchCategories()
-                            }
-                        })
-                    }
-                    
-                    HStack {
-                        Text("Difficulty: \(difficulties[Int(selectedDifficultyIndex)])")
-                        Spacer()
-                        Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.3) // Slider for difficulty
-                            .onChange(of: selectedDifficultyIndex) { oldValue, newValue in
-                                selectedDifficulty = difficulties[Int(newValue)] // Update selected difficulty
-                            }
-                    }
-                    
-                    HStack {
-                        Text("Select Type")
-                        Spacer()
-                        
-                        Menu {
-                            ForEach(types, id: \.self) { type in
-                                Button(action: {
-                                    selectedType = type
-                                    selectedTypeId = typeMapping[type] ?? ""
-                                    print(selectedTypeId)
-                                }) {
-                                    Text(type)
+                            .onAppear(perform: {
+                                Task {
+                                    await fetchCategories()
                                 }
-                            }
-                        } label: {
-                            Text(selectedType)
+                            })
                         }
                         
-                    }
-                    HStack {
-                        Text("Timer Duration")
-                        Spacer()
-                        Menu {
-                            ForEach(durations, id: \.self) { duration in
-                                Button(action: {
-                                    selectedDuration = "\(duration) seconds"
-                                }) {
-                                    Text("\(duration) seconds")
+                        HStack {
+                            Text("Difficulty: \(difficulties[Int(selectedDifficultyIndex)])")
+                            Spacer()
+                            Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.3) // Slider for difficulty
+                                .onChange(of: selectedDifficultyIndex) { oldValue, newValue in
+                                    selectedDifficulty = difficulties[Int(newValue)] // Update selected difficulty
                                 }
-                            }
-                        } label: {
-                            Text(selectedDuration)
                         }
                         
-                    
+                        HStack {
+                            Text("Select Type")
+                            Spacer()
+                            
+                            Menu {
+                                ForEach(types, id: \.self) { type in
+                                    Button(action: {
+                                        selectedType = type
+                                        selectedTypeId = typeMapping[type] ?? ""
+                                        print(selectedTypeId)
+                                    }) {
+                                        Text(type)
+                                    }
+                                }
+                            } label: {
+                                Text(selectedType)
+                            }
+                            
+                        }
+                        HStack {
+                            Text("Timer Duration")
+                            Spacer()
+                            Menu {
+                                ForEach(durations, id: \.self) { duration in
+                                    Button(action: {
+                                        selectedDuration = "\(duration) seconds"
+                                    }) {
+                                        Text("\(duration) seconds")
+                                    }
+                                }
+                            } label: {
+                                Text(selectedDuration)
+                            }
+                            
+                            
+                        }
+                        
                     }
-                    
                 }
+                .navigationTitle("Trivia")
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationBarHidden(true)
+                                                
+                
             }
-            .navigationTitle("Trivia Game")
+            .cornerRadius(4)
+            
+            Button("Start Trivia") {
+                
+            }
+            .padding()
+            .frame(width:350)
+            .background(Color.green)
+            .cornerRadius(30)
+            .foregroundColor(.white)
+            .bold()
+            .shadow(color: Color.red ,radius: 4,y:2)
         }
-        
+        .background(Color.blue)
     }
+    
     private func fetchCategories() async {
         let url = URL(string: "https://opentdb.com/api_category.php")!
         
