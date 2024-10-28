@@ -8,37 +8,48 @@
 import SwiftUI
 
 struct ContentView: View {
-    // All are test for when I implement the Trivia api
-    @State private var inputText: String = ""
+
+    // Gives me the number of questions
+    @State private var inputText: String = "1"
     
 
 
-    @State private var selectedTypeId: String = ""
-    @State private var selectedType: String = "Any Type"
-    private let types = ["Any type","Mulitple choice", "True/False"]
     
-    @State private var selectedDuration: String = "30 seconds"
-    private let durations = [30, 60, 90, 120]
-    
-    
-    // if any difficulty is s
-    private let difficulties = ["Any Difficulty", "Easy", "Medium", "Hard"]
-    
-    @State private var selectedDifficulty: String = "Easy"
-    
-    
-    @State private var selectedDifficultyIndex: Double = 0 // New state for slider index
-
-    
-    // Testing for categories in API
+    // Gives me the id for the category
     // Gets all the id and catergory names form api
-    @State private var categoriesAPI: [Category] = [] // Updated to hold fetched categories
+    @State private var categoriesAPI: [Category] = []
     
+    
+    //Give me the id for which category was selected
     // default category is "any category", with id = 0.
     // during parsing for questions, if id = 0 will make an empty string
     @State private var selectedCategory: String = "Any Category"
     
     @State private var selectedCategoryId: Int = 0
+    
+    
+    // Gives me the Id for the type of questions
+    @State private var selectedType: String = "Any Type"
+    private let types = ["Any type","Mulitple choice", "True/False"]
+    
+    @State private var selectedTypeId: String = ""
+
+    
+    @State private var selectedDuration: String = "30 seconds"
+    private let durations = [30, 60, 90, 120]
+    
+    
+    // gives me id for which difficulty was seleceted
+    private let difficulties = ["Any Difficulty", "Easy", "Medium", "Hard"]
+    
+    @State private var selectedDifficulty: String = "Any Difficulty"
+    
+    
+    @State private var selectedDifficultyIndex: Double = 0 // New state for slider index
+
+    
+    @State private var questionsURL: String = ""
+    
     
     // Dictionary to map types to their IDs
     private let typeMapping: [String: String] = [
@@ -47,6 +58,9 @@ struct ContentView: View {
         "Any type": ""
     ]
     
+    @State private var showAlert: Bool = false // New state for alert visibility
+
+
     var body: some View {
         VStack() {
             Text("Trivia Game")
@@ -89,6 +103,7 @@ struct ContentView: View {
                             Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.3) // Slider for difficulty
                                 .onChange(of: selectedDifficultyIndex) { oldValue, newValue in
                                     selectedDifficulty = difficulties[Int(newValue)] // Update selected difficulty
+                                    print("\(selectedDifficulty)") // Print the selected difficulty
                                 }
                         }
                         
@@ -108,6 +123,7 @@ struct ContentView: View {
                                 }
                             } label: {
                                 Text(selectedType)
+                                    .foregroundColor(.black)
                             }
                             
                         }
@@ -120,10 +136,12 @@ struct ContentView: View {
                                         selectedDuration = "\(duration) seconds"
                                     }) {
                                         Text("\(duration) seconds")
+                                        
                                     }
                                 }
                             } label: {
                                 Text(selectedDuration)
+                                    .foregroundColor(.black)
                             }
                             
                             
@@ -134,21 +152,41 @@ struct ContentView: View {
                 .navigationTitle("Trivia")
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarHidden(true)
-                                                
+                
                 
             }
             .cornerRadius(4)
             
             Button("Start Trivia") {
                 
+                var catId: String = ""
+                var diffId: String = ""
+                var typeId: String = ""
+                if selectedCategoryId != 0 {
+                    catId = "&category=\(selectedCategoryId)"
+                }
+                if selectedDifficulty != "Any Difficulty" {
+                    diffId = "&difficulty=\(selectedDifficulty.lowercased())"
+                }
+                if selectedTypeId != "" {
+                    typeId = "&type=\(selectedTypeId)"
+                }
+                questionsURL = ("https://opentdb.com/api.php?amount=\(inputText)\(catId)\(diffId)\(typeId)")
+                print("\(questionsURL)")
+                showAlert = true // Show the alert with the question URL
             }
             .padding()
-            .frame(width:350)
+            .frame(width: 350)
             .background(Color.green)
             .cornerRadius(30)
             .foregroundColor(.white)
             .bold()
-            .shadow(color: Color.red ,radius: 4,y:2)
+            .shadow(color: Color.red, radius: 4, y: 2)
+            .alert(isPresented: $showAlert) { // Alert for question URL
+                Alert(title: Text("Question URL"), message: Text(questionsURL), dismissButton: .default(Text("OK")))
+            
+            }
+        
         }
         .background(Color.blue)
     }
@@ -175,6 +213,7 @@ struct ContentView: View {
             print(error.localizedDescription)
         }
     }
+
 }
 
 #Preview {
