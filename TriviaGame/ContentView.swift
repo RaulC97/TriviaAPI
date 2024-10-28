@@ -12,7 +12,9 @@ struct ContentView: View {
     @State private var inputText: String = ""
     
     @State private var selectedCategory: String = "Any Category"
-    private let categories = ["Any Category","Science", "History", "Geography", "Entertainment"]
+    
+    @State private var selectedCategoryId: Int = 0
+    //private let categories = ["Any Category","Science", "History", "Geography", "Entertainment"]
     
     @State private var selectedType: String = "Any Type"
     private let types = ["Any type","Mulitple choice", "True/False"]
@@ -28,6 +30,10 @@ struct ContentView: View {
     @State private var selectedDifficultyIndex: Double = 0 // New state for slider index
 
     
+    // Testing for categories in API
+    
+    @State private var categoriesAPI: [Category] = [] // Updated to hold fetched categories
+    
     var body: some View {
         
         NavigationStack{
@@ -38,16 +44,22 @@ struct ContentView: View {
                         Text("Select Category")
                         Spacer()
                         Menu {
-                            ForEach(categories, id: \.self) { category in
+                            ForEach(categoriesAPI, id: \.self) { category in
                                 Button(action: {
-                                    selectedCategory = category
+                                    selectedCategory = category.name // Update to use category.name
+                                    selectedCategoryId = category.id
                                 }) {
-                                    Text(category)
+                                    Text(category.name) // Update to display category.name
                                 }
                             }
                         } label: {
                             Text(selectedCategory)
                         }
+                        .onAppear(perform: {
+                            Task {
+                                await fetchCategories()
+                            }
+                        })
                     }
                     
                     HStack {
@@ -99,6 +111,27 @@ struct ContentView: View {
             .navigationTitle("Trivia Game")
         }
         
+    }
+    private func fetchCategories() async {
+        let url = URL(string: "https://opentdb.com/api_category.php")!
+        
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            
+            let triviaResponse = try JSONDecoder().decode(TriviaResponse.self, from: data)
+            
+            // Update categories with fetched data
+            let categories = triviaResponse.trivia_categories
+            
+            for category in categories {
+                print(category.name)
+            }
+            
+            self.categoriesAPI = categories
+            
+        } catch {
+            print(error.localizedDescription)
+        }
     }
 }
 

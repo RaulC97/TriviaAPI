@@ -8,13 +8,10 @@
 import SwiftUI
 
 struct TriviaResponse: Codable {
-    
-    let data: [Trivia]
-    
+    let trivia_categories: [Category]
 }
 
-struct Trivia: Codable {
-    
-    let id: String
+struct Category: Codable,Identifiable, Hashable, Equatable {
+    let id: Int
     let name: String
 }
