@@ -11,11 +11,9 @@ struct ContentView: View {
     // All are test for when I implement the Trivia api
     @State private var inputText: String = ""
     
-    @State private var selectedCategory: String = "Any Category"
-    
-    @State private var selectedCategoryId: Int = 0
-    //private let categories = ["Any Category","Science", "History", "Geography", "Entertainment"]
-    
+
+
+    @State private var selectedTypeId: String = ""
     @State private var selectedType: String = "Any Type"
     private let types = ["Any type","Mulitple choice", "True/False"]
     
@@ -23,16 +21,31 @@ struct ContentView: View {
     private let durations = [30, 60, 90, 120]
     
     
+    // if any difficulty is s
     private let difficulties = ["Any Difficulty", "Easy", "Medium", "Hard"]
     
     @State private var selectedDifficulty: String = "Easy"
+    
     
     @State private var selectedDifficultyIndex: Double = 0 // New state for slider index
 
     
     // Testing for categories in API
-    
+    // Gets all the id and catergory names form api
     @State private var categoriesAPI: [Category] = [] // Updated to hold fetched categories
+    
+    // default category is "any category", with id = 0.
+    // during parsing for questions, if id = 0 will make an empty string
+    @State private var selectedCategory: String = "Any Category"
+    
+    @State private var selectedCategoryId: Int = 0
+    
+    // Dictionary to map types to their IDs
+    private let typeMapping: [String: String] = [
+        "Mulitple choice": "multiple",
+        "True/False": "boolean",
+        "Any type": ""
+    ]
     
     var body: some View {
         
@@ -48,6 +61,7 @@ struct ContentView: View {
                                 Button(action: {
                                     selectedCategory = category.name // Update to use category.name
                                     selectedCategoryId = category.id
+                                    print(selectedCategoryId)
                                 }) {
                                     Text(category.name) // Update to display category.name
                                 }
@@ -65,7 +79,7 @@ struct ContentView: View {
                     HStack {
                         Text("Difficulty: \(difficulties[Int(selectedDifficultyIndex)])")
                         Spacer()
-                        Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.1) // Slider for difficulty
+                        Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.3) // Slider for difficulty
                             .onChange(of: selectedDifficultyIndex) { oldValue, newValue in
                                 selectedDifficulty = difficulties[Int(newValue)] // Update selected difficulty
                             }
@@ -79,6 +93,8 @@ struct ContentView: View {
                             ForEach(types, id: \.self) { type in
                                 Button(action: {
                                     selectedType = type
+                                    selectedTypeId = typeMapping[type] ?? ""
+                                    print(selectedTypeId)
                                 }) {
                                     Text(type)
                                 }
@@ -128,6 +144,7 @@ struct ContentView: View {
             }
             
             self.categoriesAPI = categories
+            self.categoriesAPI.append(Category(id: 0, name: "Any Category"))
             
         } catch {
             print(error.localizedDescription)
