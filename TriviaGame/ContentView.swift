@@ -62,8 +62,9 @@ struct ContentView: View {
         "Any type": ""
     ]
     
-    @State private var showAlert: Bool = false // New state for alert visibility
 
+
+    @State private var navigateToQuestions: Bool = false // New state for navigation
 
     var body: some View {
         VStack() {
@@ -157,7 +158,10 @@ struct ContentView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarHidden(true)
                 
-                
+                // NavigationLink to QuestionsView with timer duration
+                NavigationLink(destination: QuestionsView(questions: questionsAPI, timerDuration: Int(selectedDuration.prefix(2)) ?? 30), isActive: $navigateToQuestions) {
+                    EmptyView() // Invisible link
+                }
             }
             .cornerRadius(4)
             
@@ -177,10 +181,10 @@ struct ContentView: View {
                 }
                 questionsURL = ("https://opentdb.com/api.php?amount=\(inputText)\(catId)\(diffId)\(typeId)")
                 print("\(questionsURL)")
-                showAlert = true // Show the alert with the question URL
                 Task {
                     await fetchQuestions()
                 }
+                navigateToQuestions = true // Trigger navigation
             }
             .padding()
             .frame(width: 350)
@@ -189,10 +193,7 @@ struct ContentView: View {
             .foregroundColor(.white)
             .bold()
             .shadow(color: Color.red, radius: 4, y: 2)
-            .alert(isPresented: $showAlert) { // Alert for question URL
-                Alert(title: Text("Question URL"), message: Text(questionsURL), dismissButton: .default(Text("OK")))
-            
-            }
+
         
         }
         .background(Color.blue)

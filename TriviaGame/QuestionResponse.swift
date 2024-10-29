@@ -12,7 +12,7 @@ struct QuestionResponse: Codable {
     let results: [Question]
 }
 
-struct Question: Codable, Identifiable {
+struct Question: Codable, Identifiable, Hashable {
     
     let id = UUID()
     let type: String
