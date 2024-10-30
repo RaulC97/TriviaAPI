@@ -8,214 +8,244 @@
 import SwiftUI
 
 struct ContentView: View {
-
-    // Gives us a list of questions based on what the form was filled with
-    @State private var questionsAPI: [Question] = []
     
-    
-    // Gives me the number of questions
+    // Helps me get the number of questions. When launching the app, defaults to 1
     @State private var inputText: String = "1"
     
-
-
-    
-    // Gives me the id for the category
-    // Gets all the id and catergory names form api
+    // Help me get a list of categories, along with their id from trivia database
     @State private var categoriesAPI: [Category] = []
-    
-    
-    //Give me the id for which category was selected
-    // default category is "any category", with id = 0.
-    // during parsing for questions, if id = 0 will make an empty string
     @State private var selectedCategory: String = "Any Category"
-    
     @State private var selectedCategoryId: Int = 0
     
+    // Helps us know which difficulty to get
+    @State private  var selectedDifficulty: String = "Any Difficulty"
+    private let difficulties = ["Any Difficulty", "Easy", "Medium", "hard"]
+    @State private var selectedDifficultyIndex: Double = 0
     
-    // Gives me the Id for the type of questions
+    // Helps us know which type of question we will choose from multiple or true/false
     @State private var selectedType: String = "Any Type"
-    private let types = ["Any type","Mulitple choice", "True/False"]
-    
+    private let types = ["Any Type", "Multiple Choice", "True/False"]
     @State private var selectedTypeId: String = ""
-
+    private let typeMapping = ["Any Type": "", "Multiple Choice": "multiple", "True/False": "boolean"]
     
+    //Helps us set a timer for how long each question should take
     @State private var selectedDuration: String = "30 seconds"
-    private let durations = [30, 60, 90, 120]
+    private let durations = ["30 seconds", "60 seonds", "90 seconds", "120 seconds", "3 seconds"]
+    @State private var selectedDurationId: Int = 30
+    private let durationMapping = ["30 seconds": 30, "60 seconds": 60, "90 seconds": 90, "120 seconds": 120, "3 seconds": 3]
     
-    
-    // gives me id for which difficulty was seleceted
-    private let difficulties = ["Any Difficulty", "Easy", "Medium", "Hard"]
-    
-    @State private var selectedDifficulty: String = "Any Difficulty"
-    
-    
-    @State private var selectedDifficultyIndex: Double = 0 // New state for slider index
-
-    
+    // Stores the urk
     @State private var questionsURL: String = ""
     
+    // Helps us get the url for questions given what is filled out
+    @State private var questionsAPI: [Question] = []
     
-    // Dictionary to map types to their IDs
-    private let typeMapping: [String: String] = [
-        "Mulitple choice": "multiple",
-        "True/False": "boolean",
-        "Any type": ""
-    ]
+    @State private var isNavigating: Bool = false
     
-
-
-    @State private var navigateToQuestions: Bool = false // New state for navigation
-
+    
     var body: some View {
-        VStack() {
-            Text("Trivia Game")
-                .foregroundColor(Color.white)
-                .bold()
-                .font(.largeTitle)
+        
+        NavigationStack {
+            // A title that says Trivia game
+            VStack {
+                // Creates a large title in a blue frame
+                Text("Trivia Game")
+                    .padding()
+                    .foregroundStyle(.white)
+                    .bold()
+                    .font(.largeTitle)
+            }
+            .frame(maxWidth: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/)
+            .frame(height: 80)
+            .background(.blue)
             
             
-            NavigationStack{
-                Form {
-                    Section{
-                        TextField("Number of questions", text: $inputText)
-                        HStack {
-                            Text("Select Category")
-                            Spacer()
-                            Menu {
-                                ForEach(categoriesAPI, id: \.self) { category in
-                                    Button(action: {
-                                        selectedCategory = category.name // Update to use category.name
-                                        selectedCategoryId = category.id
-                                        print(selectedCategoryId)
-                                    }) {
-                                        Text(category.name) // Update to display category.name
-                                    }
-                                }
-                            } label: {
-                                Text(selectedCategory)
-                                    .foregroundColor(.black)
-                            }
-                            .onAppear(perform: {
-                                Task {
-                                    await fetchCategories()
-                                }
-                            })
-                        }
+            // Start of Form
+            Form {
+                
+                Section {
+                    
+                    // Allows you to change the number of questions that will appear. On program start, defaults to 1
+                    HStack {
+                        Text("Enter the number of questions")
                         
-                        HStack {
-                            Text("Difficulty: \(difficulties[Int(selectedDifficultyIndex)])")
-                            Spacer()
-                            Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.3) // Slider for difficulty
-                                .onChange(of: selectedDifficultyIndex) { oldValue, newValue in
-                                    selectedDifficulty = difficulties[Int(newValue)] // Update selected difficulty
-                                    print("\(selectedDifficulty)") // Print the selected difficulty
-                                }
-                        }
+                        Spacer()
                         
-                        HStack {
-                            Text("Select Type")
-                            Spacer()
-                            
-                            Menu {
-                                ForEach(types, id: \.self) { type in
-                                    Button(action: {
-                                        selectedType = type
-                                        selectedTypeId = typeMapping[type] ?? ""
-                                        print(selectedTypeId)
-                                    }) {
-                                        Text(type)
-                                    }
+                        TextField("", text: $inputText)
+                            .frame(width: 115)
+                            .multilineTextAlignment(/*@START_MENU_TOKEN@*/.leading/*@END_MENU_TOKEN@*/)
+                    }
+                    
+                    // Allows use to select the category based on the ones on Trivia Database
+                    HStack {
+                        Text("Select Category")
+                        
+                        Spacer()
+                        
+                        Menu {
+                            ForEach(categoriesAPI, id: \.self) { category in
+                                
+                                Button(action: {
+                                    selectedCategory = category.name
+                                    selectedCategoryId = category.id
+                                    // uncomment to print to console
+                                    // print(selecetedCategoryId)
+                                }) {
+                                    Text(category.name)
                                 }
-                            } label: {
-                                Text(selectedType)
-                                    .foregroundColor(.black)
+                                
                             }
-                            
+                        } label: {
+                            Text(selectedCategory)
+                                .foregroundStyle(.black)
                         }
-                        HStack {
-                            Text("Timer Duration")
-                            Spacer()
-                            Menu {
-                                ForEach(durations, id: \.self) { duration in
-                                    Button(action: {
-                                        selectedDuration = "\(duration) seconds"
-                                    }) {
-                                        Text("\(duration) seconds")
-                                        
-                                    }
+                        .onAppear(perform: {
+                            Task {
+                                await fetchCategories()
+                            }
+                        })
+                    }
+                    
+                    // Allows users to choose a difficulty using a slider
+                    HStack {
+                        
+                        Text("Difficulty: \(difficulties[Int(selectedDifficultyIndex)])")
+                        
+                        Slider(value: $selectedDifficultyIndex, in: 0...3, step: 0.3)
+                            .onChange(of: selectedDifficultyIndex) {
+                                oldValue, newValue in selectedDifficulty = difficulties[Int(newValue)]
+                                
+                                // uncomment to print to console
+                                print("\(selectedDifficulty)")
+                            }
+                    }
+                    
+                    // Allows you to choose a type of question
+                    HStack {
+                        
+                        Text("Select Type")
+                        
+                        Spacer()
+                        
+                        Menu {
+                            ForEach(types, id:\.self) { type in
+                                Button(action: {
+                                    selectedType = type
+                                    selectedTypeId = typeMapping[type] ?? ""
+                                    
+                                    // uncomment to print to console
+                                    print(selectedTypeId)
+                                }) {
+                                    Text(type)
                                 }
-                            } label: {
-                                Text(selectedDuration)
-                                    .foregroundColor(.black)
                             }
-                            
-                            
+                        } label: {
+                            Text(selectedType)
+                                .foregroundStyle(.black)
                         }
+                        .frame(width: 160)
+                        .multilineTextAlignment(.leading)
                         
                     }
-                }
-                .navigationTitle("Trivia")
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationBarHidden(true)
-                
-                // NavigationLink to QuestionsView with timer duration
-                NavigationLink(destination: QuestionsView(questions: questionsAPI, timerDuration: Int(selectedDuration.prefix(2)) ?? 30), isActive: $navigateToQuestions) {
-                    EmptyView() // Invisible link
+                    
+                    
+                    // Helps me pick a timer
+                    HStack {
+                        
+                        Text("Select Timer")
+                        
+                        Spacer()
+                        
+                        Menu {
+                            ForEach(durations, id: \.self) {
+                                
+                                duration in
+                                Button(action: {
+                                    selectedDuration = duration
+                                    selectedDurationId = durationMapping[duration] ?? 30
+                                    // uncomment to print id to console
+                                    // print(selectedDurationId)
+                                    
+                                }) {
+                                    Text(duration)
+                                }
+                            }
+                        } label: {
+                            Text(selectedDuration)
+                                .foregroundStyle(.black)
+                        }
+                        .frame(width: 140)
+                    }
+                    
+                    
+                    
                 }
             }
-            .cornerRadius(4)
+            .cornerRadius(20)
+            .navigationTitle("TriviaForm")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarHidden(true)
             
-            Button("Start Trivia") {
-                
-                var catId: String = ""
-                var diffId: String = ""
-                var typeId: String = ""
-                if selectedCategoryId != 0 {
-                    catId = "&category=\(selectedCategoryId)"
-                }
-                if selectedDifficulty != "Any Difficulty" {
-                    diffId = "&difficulty=\(selectedDifficulty.lowercased())"
-                }
-                if selectedTypeId != "" {
-                    typeId = "&type=\(selectedTypeId)"
-                }
-                questionsURL = ("https://opentdb.com/api.php?amount=\(inputText)\(catId)\(diffId)\(typeId)")
-                print("\(questionsURL)")
-                Task {
-                    await fetchQuestions()
-                }
-                navigateToQuestions = true // Trigger navigation
-            }
-            .padding()
-            .frame(width: 350)
-            .background(Color.green)
-            .cornerRadius(30)
-            .foregroundColor(.white)
-            .bold()
-            .shadow(color: Color.red, radius: 4, y: 2)
+            // end of form
+            
+            
+            // Start of Start Trivia frame
+            VStack {
+                NavigationLink(destination: QuestionsView(questions: questionsAPI, selectedDurationId: selectedDurationId), isActive: $isNavigating) {
+                    Button("Start Trivia") {
+                        var catId = ""
+                        var diffId = ""
+                        var typeId = ""
+                        
+                        if selectedCategoryId != 0 {
+                            catId = "&category=\(selectedCategoryId)"
+                        }
+                        if selectedDifficulty != "Any Difficulty" {
+                            diffId = "&difficulty=\(selectedDifficulty.lowercased())"
+                        }
+                        if selectedTypeId != "" {
+                            typeId = "&type=\(selectedTypeId)"
+                        }
+                        
+                        questionsURL = ("https://opentdb.com/api.php?amount=\(inputText)\(catId)\(diffId)\(typeId)")
+                        
+                        print("\(questionsURL)")
+                        Task {
+                            await fetchQuestions()
+                        }
+                        isNavigating = true
 
-        
+                    }
+                    .padding()
+                    .frame(width: 350)
+                    .background(Color.green)
+                    .cornerRadius(30)
+                    .foregroundStyle(.white)
+                    .bold()
+                    .shadow(color: Color.red, radius: 4, y:2)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 80)
+            .background(.blue)
         }
-        .background(Color.blue)
+        
     }
     
     private func fetchCategories() async {
-        let url = URL(string: "https://opentdb.com/api_category.php")!
+        
+        let url = URL(string:"https://opentdb.com/api_category.php")!
         
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             
             let triviaResponse = try JSONDecoder().decode(TriviaResponse.self, from: data)
             
-            // Update categories with fetched data
             let categories = triviaResponse.trivia_categories
-            
-            for category in categories {
-                print(category.name)
-            }
             
             self.categoriesAPI = categories
             self.categoriesAPI.append(Category(id: 0, name: "Any Category"))
+            
             
         } catch {
             print(error.localizedDescription)
@@ -226,6 +256,7 @@ struct ContentView: View {
         let url = URL(string: questionsURL)!
         
         do {
+            
             let (data, _) = try await URLSession.shared.data(from: url)
             
             let questionResponse = try JSONDecoder().decode(QuestionResponse.self, from: data)
@@ -235,13 +266,13 @@ struct ContentView: View {
             for question in questions {
                 print(question.question)
             }
-            
             self.questionsAPI = questions
+        
         } catch {
             print(error.localizedDescription)
         }
     }
-
+    
 }
 
 #Preview {
