@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6513AEA42CD1DD8F005E8D20 /* brainstorming1_RaulChavez.md in Resources */ = {isa = PBXBuildFile; fileRef = 6513AEA32CD1DD8F005E8D20 /* brainstorming1_RaulChavez.md */; };
 		6554F5A82CC9B5B000BE2D73 /* TriviaGameApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6554F5A72CC9B5B000BE2D73 /* TriviaGameApp.swift */; };
 		6554F5AA2CC9B5B000BE2D73 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6554F5A92CC9B5B000BE2D73 /* ContentView.swift */; };
 		6554F5AC2CC9B5B000BE2D73 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6554F5AB2CC9B5B000BE2D73 /* Assets.xcassets */; };
@@ -18,6 +19,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		6513AEA32CD1DD8F005E8D20 /* brainstorming1_RaulChavez.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; name = brainstorming1_RaulChavez.md; path = ../../Unit5_Photos/brainstorming1_RaulChavez.md; sourceTree = "<group>"; };
 		6554F5A42CC9B5B000BE2D73 /* TriviaGame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TriviaGame.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6554F5A72CC9B5B000BE2D73 /* TriviaGameApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaGameApp.swift; sourceTree = "<group>"; };
 		6554F5A92CC9B5B000BE2D73 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -43,6 +45,7 @@
 		6554F59B2CC9B5B000BE2D73 = {
 			isa = PBXGroup;
 			children = (
+				6513AEA32CD1DD8F005E8D20 /* brainstorming1_RaulChavez.md */,
 				6554F5A62CC9B5B000BE2D73 /* TriviaGame */,
 				6554F5A52CC9B5B000BE2D73 /* Products */,
 			);
@@ -140,6 +143,7 @@
 				6554F5AF2CC9B5B000BE2D73 /* Preview Assets.xcassets in Resources */,
 				6554F5AC2CC9B5B000BE2D73 /* Assets.xcassets in Resources */,
 				658900572CD047C00040B99C /* mockQuestions.json in Resources */,
+				6513AEA42CD1DD8F005E8D20 /* brainstorming1_RaulChavez.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
